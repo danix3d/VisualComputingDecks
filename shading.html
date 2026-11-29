@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Light, Reflectance, and Shading</title>
   <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/shading-CKomWdzs.js"></script>
+  <script type="module" crossorigin src="./assets/shading-Brsb9Fea.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/view3d-BDb8ZUMQ.js">
   <link rel="modulepreload" crossorigin href="./assets/raster-b0vsxH3d.js">
   <link rel="stylesheet" crossorigin href="./assets/view3d-D7SW_Fiv.css">
@@ -24,6 +24,23 @@
   <h1 class="title">What Does a Pixel Record?</h1>
   <ul class="abs bullets" style="left:60px; top:250px; width:820px">
     <li>Light leaves a source, reflects off a surface, and reaches the camera</li>
+    <li>A pixel records the light arriving along its ray: its radiance</li>
+    <li>How much of the light arriving at the surface goes toward the eye? The material's BRDF</li>
+    <li>Simple models of the BRDF: Lambert, Phong, Blinn–Phong</li>
+  </ul>
+  <img class="abs" src="./assets/formation-BU_FjAam.svg" alt="Light from a source reaches a surface point x, and is reflected toward the eye through a pixel of the image" style="left:880px; top:270px; width:1000px; height:560px">
+  <aside class="notes">
+Last week we decided which surface is visible at each pixel. Today: what color it has. The answer depends on the light that reaches the surface point x, and on how the surface sends that light on, toward the eye.
+
+The first hour answers two questions, with only as much physics as we need. What does a pixel record? A measure of light called radiance. How much of the light arriving at the surface point leaves toward the eye? That is a property of the material, described by its BRDF. Together they give the reflectance equation, and from it the simple reflection models used in practice: Lambert's, Phong's and Blinn–Phong's. In the second hour: where in the rasterization pipeline the model is evaluated (flat, Gouraud and Phong shading), and the kinds of light sources.
+  </aside>
+</section>
+
+<!-- the previous version, hidden -->
+<section data-visibility="hidden">
+  <h1 class="title">What Does a Pixel Record?</h1>
+  <ul class="abs bullets" style="left:60px; top:250px; width:820px">
+    <li>Light leaves a source, reflects off a surface, and reaches the camera</li>
     <li>A pixel records the light arriving along its ray</li>
     <li>What exactly do we measure? Radiance</li>
     <li>How much of the light arriving at the surface goes toward the eye? The BRDF</li>
@@ -37,6 +54,27 @@ Two questions organize the first hour. First, what is the quantity a pixel recor
 </section>
 
 <section>
+  <h1 class="title">Irradiance</h1>
+  <div class="demo" data-demo="cosine" data-at="1090,270" data-scale="0.82"></div>
+  <ul class="abs bullets" style="left:60px; top:240px; width:1140px">
+    <li>Irradiance <span class="mr"><i>E</i></span>&thinsp;: light power arriving per unit area</li>
+    <li>How strongly a surface is lit</li>
+    <li>Let <span class="mr"><i>E</i><sub>⊥</sub></span> denote the irradiance over a cross-section area <span class="mr"><i>A</i><sub>⊥</sub></span>. Then the irradiance <span class="mr"><i>E</i></span> on the larger area <span class="mr"><i>A</i></span>, tilted by <span class="mr"><i>θ</i></span>, is:</li>
+  </ul>
+  <div class="abs eq" data-scale="5" data-tex="E=E_\perp\cos\theta" style="left:40px; width:1020px; top:650px; text-align:center"></div>
+  <aside class="notes">
+Irradiance is the light power arriving at a surface per unit area: the flux, in watts, per square meter. It says how strongly a surface is lit, whatever happens to the light afterward.
+
+The cosine factor. A beam of parallel light passes through a fixed cross-section A⊥. On a surface facing the beam, it lands on an area A⊥, and the irradiance there is E⊥. Now tilt the surface by θ, the angle between its normal n and the direction toward the light. The same light lands on a larger area, A = A⊥ / cos θ, so the irradiance is smaller by the factor cos θ: E = E⊥ cos θ. At 60°, for example, the beam covers twice the area, and the irradiance is halved. As θ approaches 90°, the beam grazes the surface and spreads over an ever longer strip, and the irradiance goes to 0; past 90° the light is behind the surface.
+
+This is pure geometry: it applies to every surface, whatever its material. It is why the ground is lit more strongly at noon than in the evening, and why the poles are cold. With unit vectors, cos θ = n · l, which appears in every shading formula today.
+
+Demo: drag either end of the surface to tilt it.
+  </aside>
+</section>
+
+<!-- the previous version, hidden -->
+<section data-visibility="hidden">
   <h1 class="title">Flux and Irradiance</h1>
   <div class="demo" data-demo="cosine" data-at="1090,270" data-scale="0.82"></div>
   <ul class="abs bullets" style="left:60px; top:240px; width:1000px">
@@ -63,6 +101,28 @@ Demo: drag either end of the surface to tilt it.
 
 <section>
   <h1 class="title">Radiance</h1>
+  <img class="abs" src="./assets/radiance_in-DwyI4X5y.svg" alt="Light arriving at a point x from a small cone of directions d omega around the direction omega, at the angle theta from the normal n" style="left:880px; top:250px; width:1000px; height:600px">
+  <ul class="abs bullets" style="left:60px; top:240px; width:820px">
+    <li>Radiance <span class="mr"><i>L</i>(<i>ω</i>)</span>&thinsp;: the light traveling in one direction <span class="mr"><i>ω</i></span></li>
+    <li>A pixel records the radiance arriving along its ray</li>
+    <li>Light arriving from a small cone of directions <span class="mr"><i>dω</i></span> gives the irradiance</li>
+  </ul>
+  <div class="abs eq" data-scale="5" data-tex="dE=L(\omega)\cos\theta\,d\omega" style="left:40px; width:820px; top:690px; text-align:center"></div>
+  <div class="abs caption gray" style="left:40px; width:820px; top:810px"><span class="mr"><i>dω</i></span>&thinsp;: the size of the cone (its solid angle)</div>
+  <aside class="notes">
+Irradiance adds up the light arriving from all directions. Radiance describes the light traveling in one particular direction. Precisely: take the light arriving within a small cone of directions around ω and divide by the size of the cone. The size of a cone of directions is its solid angle, the area it cuts out of the unit sphere around its apex, measured in steradians (the whole sphere is 4π, a hemisphere 2π), just as an angle in radians is the arc it cuts out of the unit circle.
+
+The equation is all we need of radiance today. The light in the cone, arriving at x at the angle θ from the normal, is spread by the cosine factor of the previous slide; so it produces an irradiance proportional to its radiance, to cos θ, and to the size of the cone. Radiance is therefore measured per unit area across the beam and per unit solid angle, in W/(m² sr); we will not need the units.
+
+Why a pixel records radiance: in empty space, radiance does not change along a ray, so the radiance leaving the visible surface point toward the eye is the radiance arriving at the pixel. A pixel collects light from a small, fixed range of directions onto a small, fixed area of the sensor, so its value is proportional to that radiance. Radiance is the quantity that rendering computes.
+
+Radiance also depends on the wavelength; we will treat it by computing red, green and blue separately.
+  </aside>
+</section>
+
+<!-- the previous version, hidden -->
+<section data-visibility="hidden">
+  <h1 class="title">Radiance</h1>
   <img class="abs" src="./assets/radiance-AFng3n8t.svg" alt="A patch dA, a direction omega at angle theta from the normal, a thin cone d omega around it, and the patch's area across the beam, dA cos theta" style="left:880px; top:250px; width:1000px; height:600px">
   <div class="abs eq" data-scale="4.4" data-tex="L=\frac{d^2\Phi}{dA\cos\theta\,d\omega}=\frac{dE}{\cos\theta\,d\omega}=\frac{dE_\perp}{d\omega}" style="left:20px; width:880px; top:240px; text-align:center"></div>
   <div class="abs caption gray" style="left:20px; width:880px; top:375px">W/(m<sup>2</sup> sr)</div>
@@ -85,7 +145,8 @@ Radiance depends on position, direction and wavelength; we will treat wavelength
   </aside>
 </section>
 
-<section>
+<!-- the previous version, hidden -->
+<section data-visibility="hidden">
   <h1 class="title">Solid Angle</h1>
   <img class="abs" src="./assets/solid_angle-BGjlI92t.svg" alt="A patch of area A at distance r; the cone from a point to the patch cuts the unit sphere in the solid angle omega" style="left:880px; top:240px; width:1000px; height:640px">
   <div class="abs eq" data-scale="5" data-tex="\omega=\frac{A}{r^2}" style="left:40px; width:820px; top:250px; text-align:center"></div>
@@ -103,7 +164,8 @@ In spherical coordinates (θ from the pole, φ around it) a small element of sol
   </aside>
 </section>
 
-<section>
+<!-- the previous version, hidden -->
+<section data-visibility="hidden">
   <h1 class="title">Radiance Is Constant Along a Ray</h1>
   <img class="abs" src="./assets/constancy-Brzshq6L.svg" alt="Two small patches dA1 and dA2 facing each other at distance r, with normals n1 and n2 at angles theta1 and theta2 from the line between them" style="left:520px; top:200px; width:880px; height:376px">
   <div class="abs caption" style="left:100px; width:520px; top:640px; text-align:right">Leaving patch 1:</div>
@@ -133,6 +195,28 @@ The 1/r² of the inverse-square law has not disappeared: it is in the irradiance
   <img class="abs" src="./assets/brdf-BUQLBxUs.svg" alt="A point x with normal n; light arrives from direction omega i at angle theta i and leaves toward omega o at angle theta o" style="left:1150px; top:250px; width:740px; height:510px">
   <div class="abs caption gray" style="left:1150px; width:740px; top:780px"><span class="mr"><i>ω</i><sub><i>i</i></sub></span>, <span class="mr"><i>ω</i><sub><i>o</i></sub></span>&thinsp;: unit vectors pointing away from <span class="mr"><i>x</i></span></div>
   <div class="abs eq" data-scale="4.2" data-tex="f_r(\omega_i,\omega_o)=\frac{dL_o(\omega_o)}{dE_i(\omega_i)}=\frac{dL_o(\omega_o)}{\underbrace{L_i(\omega_i)\cos\theta_i\,d\omega_i}_{\text{irradiance from the cone }d\omega_i}}" style="left:20px; width:1120px; top:250px; text-align:center"></div>
+  <ul class="abs bullets" style="left:60px; top:470px; width:1070px">
+    <li>How much of the light arriving from <span class="mr"><i>ω</i><sub><i>i</i></sub></span> is reflected toward <span class="mr"><i>ω</i><sub><i>o</i></sub></span></li>
+    <li>A property of the material, a function of two directions</li>
+    <li>It can also vary with position (texture) and wavelength (color)</li>
+  </ul>
+  <aside class="notes">
+The bidirectional reflectance distribution function describes a material. Light arrives at x from a small cone of directions dω_i around ω_i, with radiance L_i; by the previous slide, it produces an irradiance dE_i = L_i cos θ_i dω_i. Part of it leaves toward ω_o, adding dL_o to the radiance in that direction. The BRDF is the ratio of the two: outgoing radiance per unit of incoming irradiance. Read backward: the radiance reflected toward ω_o is the BRDF times the irradiance, dL_o = f_r dE_i.
+
+The BRDF is not a fraction between 0 and 1. It is a density over outgoing directions (its unit is 1/sr), and it can be larger than 1: a shiny surface concentrates the reflected light in a narrow range of directions, and there its BRDF is large. A perfect mirror is the extreme: all the light goes in one direction, and its BRDF is a spike.
+
+"Bidirectional" says only that it is a function of two directions, the incoming and the outgoing one (four angles in all). It also depends on the position on the surface (a texture can vary it) and on the wavelength (the color of the material).
+
+Directions are unit vectors pointing away from x, both of them: ω_i points toward where the light comes from.
+  </aside>
+</section>
+
+<!-- the previous version, hidden -->
+<section data-visibility="hidden">
+  <h1 class="title" style="align-items:baseline; padding-top:6px; box-sizing:border-box">The BRDF<span style="font-size:52px; color:#595959; margin-left:36px">Bidirectional Reflectance Distribution Function</span></h1>
+  <img class="abs" src="./assets/brdf-BUQLBxUs.svg" alt="A point x with normal n; light arrives from direction omega i at angle theta i and leaves toward omega o at angle theta o" style="left:1150px; top:250px; width:740px; height:510px">
+  <div class="abs caption gray" style="left:1150px; width:740px; top:780px"><span class="mr"><i>ω</i><sub><i>i</i></sub></span>, <span class="mr"><i>ω</i><sub><i>o</i></sub></span>&thinsp;: unit vectors pointing away from <span class="mr"><i>x</i></span></div>
+  <div class="abs eq" data-scale="4.2" data-tex="f_r(\omega_i,\omega_o)=\frac{dL_o(\omega_o)}{dE_i(\omega_i)}=\frac{dL_o(\omega_o)}{\underbrace{L_i(\omega_i)\cos\theta_i\,d\omega_i}_{\text{irradiance from the cone }d\omega_i}}" style="left:20px; width:1120px; top:250px; text-align:center"></div>
   <ul class="abs bullets" style="left:60px; top:460px; width:1070px">
     <li>The radiance reflected toward <span class="mr"><i>ω</i><sub><i>o</i></sub></span>, per unit irradiance arriving from around <span class="mr"><i>ω</i><sub><i>i</i></sub></span></li>
     <li>Units <span class="mr">1</span>/sr: a density over outgoing directions</li>
@@ -151,6 +235,31 @@ Directions are unit vectors pointing away from x, both of them: ω_i points towa
 </section>
 
 <section>
+  <h1 class="title">Properties of a BRDF</h1>
+  <ul class="abs bullets" style="left:120px; top:240px; width:1680px">
+    <li>Reciprocity: exchanging <span class="mr"><i>ω</i><sub><i>i</i></sub></span> and <span class="mr"><i>ω</i><sub><i>o</i></sub></span> does not change <span class="mr"><i>f</i><sub><i>r</i></sub></span></li>
+    <li>Energy conservation: a surface reflects no more light than it receives</li>
+  </ul>
+  <img class="abs" src="./assets/brdf_types-DmNpl8h9.svg" alt="Light reflected by a mirror into one direction, by a glossy surface into a lobe around it, and by a diffuse surface into every direction" style="left:240px; top:450px; width:1440px; height:302px">
+  <div class="abs caption" style="left:240px; width:480px; top:770px">Mirror</div>
+  <div class="abs caption" style="left:720px; width:480px; top:770px">Glossy</div>
+  <div class="abs caption" style="left:1200px; width:480px; top:770px">Diffuse</div>
+  <div class="abs caption gray" style="left:240px; width:480px; top:840px">one direction</div>
+  <div class="abs caption gray" style="left:720px; width:480px; top:840px">a lobe around it</div>
+  <div class="abs caption gray" style="left:1200px; width:480px; top:840px">all directions</div>
+  <aside class="notes">
+Every physically meaningful BRDF has these properties (and it is never negative).
+
+Reciprocity (Helmholtz reciprocity): f_r(ω_i, ω_o) = f_r(ω_o, ω_i). Light traveling the same path backward is reflected in the same proportion. This is a separate property: "bidirectional" only means that the BRDF depends on two directions.
+
+Energy conservation: of the light arriving from any direction, the fraction reflected, in all directions together, is at most 1. That fraction is the integral of f_r cos θ_o over the hemisphere of outgoing directions. The rest is absorbed (or transmitted, for a surface that is not opaque). At the end of the hour we use both properties to ask whether Phong's model is a true BRDF.
+
+The three broad kinds of reflection: a mirror sends the light into one direction, the mirror direction; a glossy surface into a lobe around that direction; a diffuse surface into all directions. Today's models: Lambert's is the diffuse one, Phong's and Blinn–Phong's add a glossy lobe. Real materials are often a mix: a layer of varnish on wood reflects glossily, while the wood under it reflects diffusely.
+  </aside>
+</section>
+
+<!-- the previous version, hidden -->
+<section data-visibility="hidden">
   <h1 class="title">Properties of a BRDF</h1>
   <ul class="abs bullets" style="left:120px; top:240px; width:820px">
     <li>Nonnegative</li>
@@ -205,21 +314,26 @@ Today we take the simplest case, which is what a rasterizer does: light arrives 
 
 <section>
   <h1 class="title">Point Lights</h1>
-  <img class="abs" src="./assets/pointlights-BcVBF4Ha.svg" alt="A surface point x lit by two point lights at distances d1 and d2, in directions l1 and l2" style="left:900px; top:250px; width:1000px; height:560px">
+  <img class="abs" src="./assets/pointlights-C_rRkrEq.svg" alt="A surface point x lit by a point light in direction l, at an angle theta from the normal n" style="left:900px; top:250px; width:1000px; height:560px">
   <ul class="abs bullets" style="left:70px; top:240px; width:800px">
-    <li>A point source of intensity <span class="mr"><i>I</i></span> (W/sr), at distance <span class="mr"><i>d</i></span>&thinsp;:</li>
+    <li>A point source, with intensity <span class="mr"><i>I</i></span> at the point:</li>
   </ul>
-  <div class="abs eq" data-scale="4.6" data-tex="E=\frac{I\cos\theta}{d^2}" style="left:50px; width:820px; top:390px; text-align:center"></div>
+  <div class="abs eq" data-scale="4.6" data-tex="E=I\cos\theta=I\,(\mathbf n\cdot\mathbf l)" style="left:50px; width:820px; top:390px; text-align:center"></div>
+  <div class="abs caption gray" style="left:50px; width:820px; top:475px">(in practice, use <span class="mr">max(<b>n</b> · <b>l</b>, 0)</span>)</div>
   <ul class="abs bullets" style="left:70px; top:560px; width:800px">
-    <li>With point lights, the integral becomes a sum:</li>
+    <li>When all light comes from points, the integral becomes a sum:</li>
   </ul>
-  <div class="abs eq" data-scale="4.4" data-tex="L_o(\omega_o)=\sum_k f_r(\mathbf l_k,\omega_o)\,\underbrace{\frac{I_k\cos\theta_k}{d_k^2}}_{E_k}" style="left:30px; width:860px; top:700px; text-align:center"></div>
+  <div class="abs eq" data-scale="4.4" data-tex="L_o(\omega_o)=\sum_k f_r(\mathbf l_k,\omega_o)\,\underbrace{I_k\,(\mathbf n\cdot\mathbf l_k)}_{E_k}" style="left:30px; width:860px; top:760px; text-align:center"></div>
   <aside class="notes">
-A point light is an idealized small source. Its intensity I is the flux it emits per unit solid angle, in W/sr. A small patch dA at distance d, tilted by θ from facing the light, covers a solid angle dω = dA cos θ / d² as seen from the light, so it receives the flux I dA cos θ / d², and its irradiance is I cos θ / d². This is the inverse-square law: it is the irradiance that falls off with distance, not the intensity, which is a property of the source.
+A point light is an idealized small source. Here I is its intensity at the point x: the irradiance that a small patch at x would receive if it faced the light. A patch tilted by θ from facing the light intercepts less of the light, by the factor cos θ, so its irradiance is E = I cos θ.
+
+How I depends on the distance to the light is a property of the light, not of the surface, and we leave it out of the formulas, as in the Phong model later today. Physically, a point source of intensity I₀, the flux it emits per unit solid angle in W/sr, gives I = I₀/d² at distance d: the same flux spreads over a sphere whose area grows as d². This is the inverse-square law; the Distance Attenuation slide, in the second hour, comes back to it.
 
 Light from a point source arrives at x from one direction only, l_k, the unit vector from x toward the light. So the integral over the hemisphere has a contribution from that direction alone: the BRDF for that direction times the irradiance E_k the light produces, which is the definition of the BRDF read backward (radiance out = BRDF × irradiance in). With several lights, their contributions add.
 
-From here on we write l for the direction toward the light (ω_i) and v for the direction toward the eye (ω_o). θ is the angle between n and l, so cos θ = n · l for unit vectors.
+From here on we write l for the direction toward the light (ω_i), a unit vector, and v for the direction toward the eye (ω_o). θ is the angle between n and l, so cos θ = n · l, as in the first equation; with several lights, each has its own l_k.
+
+When n · l < 0 the light is behind the surface and contributes nothing: E = 0, not a negative irradiance. From here on, every dot product in a shading formula is taken as 0 when it is negative, including r · v and n · h in the specular terms later on. Code writes max(0, n · l); the formulas leave the max out, to stay readable.
   </aside>
 </section>
 
@@ -227,16 +341,16 @@ From here on we write l for the direction toward the light (ω_i) and v for the 
   <h1 class="title">Lambertian Reflectance</h1>
   <div class="demo" data-demo="sphere" data-mode="lambert" data-panels="1260,230,620,0"></div>
   <div class="abs eq" data-scale="5" data-tex="f_r=\frac{\rho}{\pi}" style="left:40px; width:1080px; top:240px; text-align:center"></div>
-  <div class="abs eq" data-scale="4.6" data-tex="L_o=\frac{\rho}{\pi}\,E=\frac{\rho}{\pi}\,\frac{I\,(\mathbf n\cdot\mathbf l)}{d^2}" style="left:40px; width:1080px; top:400px; text-align:center"></div>
+  <div class="abs eq" data-scale="4.6" data-tex="L_o=\frac{\rho}{\pi}\,E=\frac{\rho}{\pi}\,I\,(\mathbf n\cdot\mathbf l)" style="left:40px; width:1080px; top:400px; text-align:center"></div>
   <ul class="abs bullets" style="left:100px; top:600px; width:1020px">
-    <li>The same BRDF for every pair of directions</li>
-    <li><span class="mr"><i>ρ</i></span>&thinsp;: the albedo, the fraction of the light reflected, <span class="mr">0</span> to <span class="mr">1</span></li>
+    <li>The BRDF is constant (same for every pair of directions)</li>
+    <li><span class="mr"><i>ρ</i></span>&thinsp;: the albedo, the fraction of the light reflected, <span class="mr">0</span> to <span class="mr">1</span> (for each of R, G, B)</li>
     <li>Only for <span class="mr"><b>n</b> · <b>l</b> &gt; 0</span>; otherwise the light is behind the surface</li>
   </ul>
   <aside class="notes">
-The simplest BRDF is a constant: an ideal diffuse, or Lambertian, surface reflects light equally into all directions, whichever direction it came from. With one point light, the reflectance equation gives L = (ρ/π) I (n · l) / d².
+The simplest BRDF is a constant: an ideal diffuse, or Lambertian, surface reflects light equally into all directions, whichever direction it came from. With one point light, the reflectance equation gives L = (ρ/π) I (n · l).
 
-Why ρ/π: put a constant BRDF f into the energy integral of the previous slide, and you get f times the integral of cos θ over the hemisphere, which is π. So the fraction reflected is πf. Calling that fraction ρ, the albedo, gives f = ρ/π. Fresh snow has an albedo around 0.9, charcoal around 0.05.
+Why ρ/π: the fraction of the arriving light that a surface reflects is the integral of f_r cos θ_o over the hemisphere of outgoing directions (Properties of a BRDF). For a constant BRDF f, that is f times the integral of cos θ over the hemisphere, which is π. So the fraction reflected is πf. Calling that fraction ρ, the albedo, gives f = ρ/π. Fresh snow has an albedo around 0.9, charcoal around 0.05.
 
 The cosine in this formula is not a property of the material: it is the cosine factor of irradiance, which every material has. What is special about a Lambertian surface is that its reflected radiance is the same in every direction.
 
@@ -258,7 +372,7 @@ Demo: drag to move the light. Inside the disk, the light is right above the poin
   <aside class="notes">
 Since the reflected radiance is the same in every direction, a Lambertian surface looks the same wherever you look at it from: its brightness is fixed by the lighting alone. Walk around a matte wall and its brightness does not change.
 
-The brightness of each point is ρ I (n · l) / (π d²). For a distant light the only thing that changes over the surface is the angle between the normal and the light: the brightness tells us something about the normal, and the pattern of shading tells us about the shape. This is what our visual system uses to see shape in a shaded image.
+The brightness of each point is ρ I (n · l) / π. For a distant light the only thing that changes over the surface is the angle between the normal and the light: the brightness tells us something about the normal, and the pattern of shading tells us about the shape. This is what our visual system uses to see shape in a shaded image.
 
 The images: the same sphere under three lights. At each pixel the three brightness values are three equations in the normal and the albedo, linear in ρn. With three known light directions we can solve for both: this is photometric stereo, which we will study in week 9, inverting today's model. Shape from shading tries the same with a single image, and is much harder.
 
@@ -268,7 +382,7 @@ Few real materials are exactly Lambertian, but many matte ones are close. The fu
 
 <section>
   <h1 class="title">Mirror Reflection</h1>
-  <img class="abs" src="./assets/mirror-ekSFJYO3.svg" alt="The direction l toward the light and its mirror image r about the normal n, at equal angles theta; their sum is twice the projection of l on n" style="left:880px; top:270px; width:1000px; height:520px">
+  <img class="abs" src="./assets/mirror-mWER-yZi.svg" alt="The direction l toward the light and its mirror image r about the normal n, at equal angles theta. The projection of l on n is (n dot l) n; the vector (n dot l) n minus l, perpendicular to n, goes from the tip of l to it" style="left:880px; top:270px; width:1000px; height:520px">
   <div class="abs eq" data-scale="5" data-tex="\mathbf r=2(\mathbf n\cdot\mathbf l)\,\mathbf n-\mathbf l" style="left:40px; width:840px; top:260px; text-align:center"></div>
   <ul class="abs bullets" style="left:80px; top:440px; width:800px">
     <li>In the plane of <span class="mr"><b>l</b></span> and <span class="mr"><b>n</b></span>, at the same angle, on the other side</li>
@@ -278,7 +392,7 @@ Few real materials are exactly Lambertian, but many matte ones are close. The fu
   <aside class="notes">
 The law of reflection: the reflected direction lies in the plane of the incoming direction and the normal, at the same angle from the normal on the other side.
 
-Derivation from the figure: split l into its component along n, (n · l) n, and the rest, l − (n · l) n, which is parallel to the surface. Reflection keeps the first and reverses the second: r = (n · l) n − (l − (n · l) n) = 2 (n · l) n − l. Check: r · n = 2 (n · l) − n · l = n · l, the same angle.
+Derivation from the figure. Since n is a unit vector, the projection of l onto n is (n · l) n (green). The vector from the tip of l to the tip of that projection is (n · l) n − l (blue): it is perpendicular to n, parallel to the surface. Adding the same vector once more, from the tip of the projection, reaches the tip of r, the mirror image of l: r = (n · l) n + ((n · l) n − l) = 2 (n · l) n − l. Check: r · n = 2 (n · l) − n · l = n · l, the same angle.
 
 A perfect mirror sends all the light from l into r and nothing anywhere else: its BRDF is zero except for one direction. Glossy surfaces are imperfect mirrors: they send the light into a lobe of directions around r. The next model describes that lobe.
   </aside>
@@ -304,7 +418,7 @@ A perfect mirror sends all the light from l into r and nothing anywhere else: it
   <aside class="notes">
 Bui Tuong Phong (1975) modeled glossy reflection without any physics: the highlight is brightest when the viewer looks along the mirror direction r, and falls off as the angle between r and v grows. A power of the cosine of that angle, (r · v)^s, gives a lobe of adjustable width. Added to it is a diffuse term, the Lambertian one. k_d and k_s are the diffuse and specular reflection coefficients; ρ/π is absorbed into k_d.
 
-I is the intensity of the light arriving at the point. How it depends on the distance to the light is a property of the light, not of the surface, so the reflection model leaves it out: for a point light, I falls off with distance (the Distance Attenuation slide, in the second hour); for a directional light it is the same everywhere. With a point light and physical falloff, I here is the I/d² of the Lambertian slide.
+I is the intensity of the light arriving at the point. How it depends on the distance to the light is a property of the light, not of the surface, so the reflection model leaves it out: for a point light, I falls off with distance (the Distance Attenuation slide, in the second hour); for a directional light it is the same everywhere. With a point light and physical falloff, I is the source's intensity divided by d², as on the Point Lights slide.
 
 The exponent s is the shininess. Around 1 to 10 the highlight is broad, as on rubber or matte plastic; in the hundreds it is a small, sharp spot, as on polished metal or glass.
 
@@ -389,7 +503,7 @@ Demo: drag on the floor to move the light; change the exponent. With the same s,
   </aside>
 </section>
 
-<section>
+<section data-visibility="hidden">
   <h1 class="title">Is Phong's Model a BRDF?</h1>
   <ul class="abs bullets" style="left:120px; top:230px; width:1680px">
     <li>Phong's specular term, written as a BRDF:</li>
@@ -421,7 +535,7 @@ The original model is still widely used: it is cheap and easy to tune, and the e
 
 <section>
   <h1 class="title">Where to Evaluate the Model</h1>
-  <div class="demo" data-demo="meshshade" data-panel="1250,205,560" data-mode="flat"></div>
+  <div class="demo" data-demo="meshshade" data-panel="1250,205,560" data-mode="flat" data-mesh="geo"></div>
   <div class="abs demo choices shade-mode" style="left:1180px; top:780px; width:700px; justify-content:center" data-prevent-swipe>
     <button data-value="flat">Flat</button><button data-value="gouraud">Gouraud</button><button data-value="phong">Phong</button>
   </div>
@@ -430,6 +544,9 @@ The original model is still widely used: it is cheap and easy to tune, and the e
   </div>
   <div class="abs demo" style="left:1130px; top:960px; width:760px" data-prevent-swipe>
     <div class="slider-row"><span class="lab lab-shade-s" style="width:390px; flex-shrink:0"></span><input type="range" name="shade-s" min="0" max="8" step="0.1" value="6"></div>
+  </div>
+  <div class="abs demo choices shade-mesh" style="left:40px; top:870px; width:1090px; justify-content:center" data-prevent-swipe>
+    <button data-value="uv">Longitude–latitude</button><button data-value="geo">Uniform triangles</button>
   </div>
   <ul class="abs bullets" style="left:40px; top:240px; width:1090px">
     <li>Once per triangle: flat shading</li>
@@ -475,12 +592,12 @@ Mach bands (named for Ernst Mach, 1865): each band in the figure is uniform, as 
     <li>Smooth, but a highlight inside a triangle is missed, and highlights follow the mesh</li>
   </ul>
   <img class="abs" src="./assets/normals_vertex-B9IttZam.svg" alt="The same facets, with a normal at each vertex, averaged from the two facets around it" style="left:320px; top:690px; width:600px; height:330px">
-  <div class="demo" data-demo="meshshade" data-panel="1230,215,620" data-mode="gouraud"></div>
+  <div class="demo" data-demo="meshshade" data-panel="1230,215,620" data-mode="gouraud" data-mesh="geo"></div>
   <div class="abs demo choices shade-edges" style="left:1230px; top:850px; width:620px; justify-content:center" data-prevent-swipe>
     <button data-value="off">Surface</button><button data-value="on">Triangles</button>
   </div>
   <div class="abs demo" style="left:1230px; top:950px; width:620px" data-prevent-swipe>
-    <div class="slider-row"><span class="lab lab-shade-n" style="width:300px"></span><input type="range" name="shade-n" min="4" max="48" step="2" value="10"></div>
+    <div class="slider-row"><span class="lab lab-shade-n" style="width:300px"></span><input type="range" name="shade-n" data-log min="2" max="8" step="0.02" value="3.585"></div>
   </div>
   <aside class="notes">
 Smooth surfaces need a normal at each vertex that approximates the normal of the surface the mesh stands for. When the true surface is known (a sphere, a surface from a scanner with its own normals), it is stored with the mesh. Otherwise it is estimated, most simply by averaging the normals of the triangles that share the vertex (weighting them by their area or their angle at the vertex is better).
@@ -502,12 +619,12 @@ Demo: drag the sphere slowly with few triangles, and watch the highlight. "Trian
     <li>Silhouettes stay polygons: the geometry has not changed</li>
   </ul>
   <img class="abs" src="./assets/normals_interp-D6wxTJtr.svg" alt="Along one facet, the normal interpolated from its two vertex normals turns smoothly" style="left:320px; top:690px; width:600px; height:330px">
-  <div class="demo" data-demo="meshshade" data-panel="1230,215,620" data-mode="phong"></div>
+  <div class="demo" data-demo="meshshade" data-panel="1230,215,620" data-mode="phong" data-mesh="geo"></div>
   <div class="abs demo choices shade-mode" style="left:1230px; top:850px; width:620px; justify-content:center" data-prevent-swipe>
     <button data-value="gouraud">Gouraud</button><button data-value="phong">Phong</button>
   </div>
   <div class="abs demo" style="left:1230px; top:950px; width:620px" data-prevent-swipe>
-    <div class="slider-row"><span class="lab lab-shade-n" style="width:300px"></span><input type="range" name="shade-n" min="4" max="48" step="2" value="10"></div>
+    <div class="slider-row"><span class="lab lab-shade-n" style="width:300px"></span><input type="range" name="shade-n" data-log min="2" max="8" step="0.02" value="3.585"></div>
   </div>
   <aside class="notes">
 Phong shading interpolates what the model needs, the normal (and the position, for l and v with a nearby light or viewer), and evaluates the model at every pixel. The interpolated normal turns smoothly across the triangle, as the normal of the curved surface would, so highlights appear where they should, with their own shape, even when they fall inside a triangle.
