@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rasterization, Visibility, and Texturing</title>
   <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/rasterization-CVM5VvtX.js"></script>
+  <script type="module" crossorigin src="./assets/rasterization-BLCJtuyb.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/view3d-BDb8ZUMQ.js">
+  <link rel="modulepreload" crossorigin href="./assets/raster-b0vsxH3d.js">
   <link rel="stylesheet" crossorigin href="./assets/view3d-D7SW_Fiv.css">
 </head>
 <body>
@@ -607,13 +608,14 @@ Barycentric coordinates computed on the screen are the weights of the projected 
   <div class="demo" data-demo="persp" data-panels="40,205,40,2.25"></div>
   <div class="abs caption" style="left:40px; width:900px; top:885px">Linear on the screen</div>
   <div class="abs caption" style="left:980px; width:900px; top:885px">Perspective-correct</div>
-  <div class="abs demo" style="left:460px; top:955px; width:1000px" data-prevent-swipe>
-    <div class="slider-row hom-slider"><span class="lab lab-tilt" style="width:230px"></span><input type="range" name="tilt" min="0" max="72" step="1" value="58"></div>
+  <div class="abs demo" style="left:240px; top:955px; width:1440px; display:flex; align-items:center; gap:60px" data-prevent-swipe>
+    <div class="slider-row hom-slider" style="flex:1"><span class="lab lab-tilt" style="width:230px"></span><input type="range" name="tilt" min="0" max="72" step="1" value="58"></div>
+    <div class="choices persp-outline"><button data-value="off">No outlines</button><button data-value="on">Triangle outlines</button></div>
   </div>
   <aside class="notes">
 Computed live: the same square, two triangles, with the same texture coordinates at its four corners. On the left, the coordinates are interpolated with the screen's barycentric coordinates. The checkerboard bends along the diagonal shared by the two triangles, because each triangle is correct at its own three vertices only. On the right, the correction of the next slide.
 
-Demo: with no tilt the two agree, since all vertices are at the same depth. Tilt the square: the bend grows. Early game consoles without the correction (the PlayStation 1 is the well-known case) showed this wobbling of textures.
+Demo: with no tilt the two agree, since all vertices are at the same depth. Tilt the square: the bend grows. Turn on the triangle outlines to see that the bend follows the diagonal the two triangles share. Early game consoles without the correction (the PlayStation 1 is the well-known case) showed this wobbling of textures.
   </aside>
 </section>
 
@@ -621,7 +623,7 @@ Demo: with no tilt the two agree, since all vertices are at the same depth. Tilt
   <h1 class="title">Perspective-Correct Interpolation</h1>
   <ul class="abs bullets" style="left:120px; top:230px; width:1680px">
     <li>Barycentric weights <span class="mr"><i>α</i>, <i>β</i>, <i>γ</i></span> are correct only for what is linear on the screen</li>
-    <li>An attribute <span class="mr"><i>f</i></span> is linear on the surface, not on the screen:</li>
+    <li>An attribute <span class="mr"><i>f</i></span> (texture coordinate) is linear on the surface, not on the screen:</li>
   </ul>
   <div class="abs eq" data-scale="4.4" data-tex="f(\alpha,\beta,\gamma)\neq\alpha f_a+\beta f_b+\gamma f_c" style="left:0; width:1920px; top:395px; text-align:center"></div>
   <ul class="abs bullets fragment" data-fragment-index="1" style="left:120px; top:530px; width:1680px">
@@ -638,7 +640,7 @@ The key fact, justified on the next slide: f/w and 1/w do vary linearly across t
 
 The solution: interpolate f/w and 1/w, and divide the first by the second, which gives f. Check at a vertex: at p = a we have α = 1, and the formula gives (f_a/w_a)/(1/w_a) = f_a. If all three w are equal, the w's cancel and it reduces to the plain interpolation.
 
-The formula can be read as f = α̂ f_a + β̂ f_b + γ̂ f_c, with corrected weights α̂ = (α/w_a)/D, and so on, where D is the denominator. These are exactly the barycentric coordinates of the point on the 3D triangle, which the screen weights are not. A GPU computes them once per pixel, with one division, and then interpolates every attribute with them. You implement it in the recitation.
+The formula can be read as f = α̂ f_a + β̂ f_b + γ̂ f_c, with corrected weights α̂ = (α/w_a)/D, and so on, where D is the denominator. These are exactly the barycentric coordinates of the point on the 3D triangle, which the screen weights are not. A GPU computes them once per pixel, with one division, and then interpolates every attribute with them.
   </aside>
 </section>
 
@@ -700,20 +702,22 @@ Coordinates outside [0, 1] are handled by a wrap mode: repeat (tiling), or clamp
   <div class="abs caption" style="left:30px; width:600px; top:550px">Planar</div>
   <div class="abs caption" style="left:660px; width:600px; top:550px">Cylindrical</div>
   <div class="abs caption" style="left:1290px; width:600px; top:550px">Spherical</div>
-  <div class="abs eq" data-scale="3.8" data-tex="(u,v)=\left(\frac{x}{w},\frac{z}{h}\right)" style="left:30px; width:600px; top:640px; text-align:center"></div>
-  <div class="abs eq" data-scale="3.8" data-tex="\theta=\mathrm{atan2}(z,x)" style="left:660px; width:600px; top:630px; text-align:center"></div>
-  <div class="abs eq" data-scale="3.8" data-tex="\left(\frac12+\frac{\theta}{2\pi},\frac{y}{h}\right)" style="left:660px; width:600px; top:710px; text-align:center"></div>
-  <div class="abs eq" data-scale="3.8" data-tex="\theta=\mathrm{atan2}(z,x),\ \ \varphi=\arccos\frac{y}{r}" style="left:1290px; width:600px; top:625px; text-align:center"></div>
-  <div class="abs eq" data-scale="3.8" data-tex="\left(\frac12+\frac{\theta}{2\pi},\ 1-\frac{\varphi}{\pi}\right)" style="left:1290px; width:600px; top:710px; text-align:center"></div>
-  <ul class="abs bullets" style="left:250px; top:860px; width:1420px">
+  <div class="abs caption gray" style="left:30px; width:600px; top:625px">parallel projection<br>along one direction</div>
+  <div class="abs caption gray" style="left:660px; width:600px; top:625px">the angle around an axis,<br>and the height along it</div>
+  <div class="abs caption gray" style="left:1290px; width:600px; top:625px">two angles: longitude and latitude</div>
+  <ul class="abs bullets" style="left:250px; top:810px; width:1420px">
     <li>When there is no atlas with stored coordinates: compute <span class="mr">(<i>u</i>, <i>v</i>)</span> from the 3D position</li>
   </ul>
   <aside class="notes">
-Instead of storing (u, v) at each vertex, compute it from the position, by projecting onto an intermediate surface whose parameterization is known. In the images, coordinates are relative to each object's center, and the planar and cylindrical mappings have been shifted to put that center in the middle of the texture. These are the same mappings used for world maps; each stretches the texture where the surface is not parallel to the projection surface.
+Instead of storing (u, v) at each vertex, compute it from the position, by projecting onto an intermediate surface whose parameterization is known. These are the same mappings used for world maps; each stretches the texture where the surface is not parallel to the projection surface.
+
+The formulas, with (x, y, z) a surface point relative to the object's center, y up, and the texture's (u, v) in [0, 1]:
+Planar, projecting along y onto a square of side s: (u, v) = (½ + x/s, ½ + z/s).
+Cylindrical, around the y axis, over a height s: θ = atan2(z, x), and (u, v) = (½ + θ/2π, ½ + y/s).
+Spherical: θ as before, and φ = arccos(y/r), the angle from the top, where r is the distance from the center: (u, v) = (½ + θ/2π, 1 − φ/π).
+In the images, s = 2.
 
 Look at the box in the planar mapping: its sides, parallel to the projection direction, get streaks. The sphere in the spherical mapping has its texture pinched at the poles; a cylinder or a sphere needs a seam where θ jumps from π to −π, and interpolating u across the seam makes the whole texture appear backward in one column of triangles.
-
-The images are computed: a small ray caster finds the point of the object at each pixel, and the formula gives its (u, v).
   </aside>
 </section>
 
@@ -729,12 +733,12 @@ The images are computed: a small ray caster finds the point of the object at eac
   <ul class="abs bullets" style="left:1250px; top:230px; width:630px">
     <li>A texture on each face of a cube around the object</li>
     <li>Look up by the direction <span class="mr"><b>d</b></span> from the center</li>
-    <li>The largest <span class="mr">|<i>d<sub>i</sub></i>|</span> picks the face; the other two, divided by it, give <span class="mr">(<i>u</i>, <i>v</i>)</span></li>
+    <li>The texel is where <span class="mr"><b>d</b></span> meets the cube</li>
     <li>No poles, no seams</li>
   </ul>
   <div class="abs eq" data-scale="4.2" data-tex="{+x}\text{ face:}\qquad (u,v)=\frac12\Big(1-\frac{d_z}{d_x},\ 1+\frac{d_y}{d_x}\Big)" style="left:0; width:1920px; top:850px; text-align:center"></div>
   <aside class="notes">
-A cube map stores six square textures, one on each face of a cube centered at the object. To find the texture at a surface point p, take the direction d = p − c from the center c, and follow it out to the cube: the component of d with the largest magnitude says which face it hits, and dividing the other two components by it gives coordinates from −1 to 1 on that face, which we map to (u, v) from 0 to 1. The equation shows the +x face: seen from outside, its u axis points along −z and its v axis along y.
+A cube map stores six square textures, one on each face of a cube centered at the object. To find the texture at a surface point p, take the direction d = p − c from the center c, and follow it out to the cube: the component of d with the largest magnitude says which face it hits, and dividing the other two components by it gives the point where d meets that face, with coordinates from −1 to 1. These are then oriented as the face is seen from outside, and mapped to (u, v) from 0 to 1. The equation shows the +x face: seen from outside, its u axis points along −z (hence the minus sign) and its v axis along y.
 
 Compared with a spherical mapping, there is no pole where the texture is pinched, and no seam where a coordinate jumps. The distortion is bounded: a texel at a corner of a face covers a smaller solid angle than one in the middle, by a factor of 3^(3/2) ≈ 5. The grid lines continue across the edges of the cube, so the six faces join without a break.
 
