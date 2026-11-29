@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rasterization, Visibility, and Texturing</title>
   <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/rasterization-BLCJtuyb.js"></script>
+  <script type="module" crossorigin src="./assets/rasterization-eh53apcn.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/view3d-BDb8ZUMQ.js">
   <link rel="modulepreload" crossorigin href="./assets/raster-b0vsxH3d.js">
   <link rel="stylesheet" crossorigin href="./assets/view3d-D7SW_Fiv.css">
@@ -696,18 +696,20 @@ Coordinates outside [0, 1] are handled by a wrap mode: repeat (tiling), or clamp
 
 <section>
   <h1 class="title">Projection Mappings</h1>
-  <img class="abs" src="./assets/map_planar-Bt86jTXf.png" alt="Box, sphere and cylinder with a planar mapping" style="left:30px; top:230px; width:600px; height:300px">
-  <img class="abs" src="./assets/map_cylindrical-DfcWO5Mr.png" alt="Box, sphere and cylinder with a cylindrical mapping" style="left:660px; top:230px; width:600px; height:300px">
-  <img class="abs" src="./assets/map_spherical-0LLnfdfY.png" alt="Box, sphere and cylinder with a spherical mapping" style="left:1290px; top:230px; width:600px; height:300px">
-  <div class="abs caption" style="left:30px; width:600px; top:550px">Planar</div>
-  <div class="abs caption" style="left:660px; width:600px; top:550px">Cylindrical</div>
-  <div class="abs caption" style="left:1290px; width:600px; top:550px">Spherical</div>
-  <div class="abs caption gray" style="left:30px; width:600px; top:625px">parallel projection<br>along one direction</div>
-  <div class="abs caption gray" style="left:660px; width:600px; top:625px">the angle around an axis,<br>and the height along it</div>
-  <div class="abs caption gray" style="left:1290px; width:600px; top:625px">two angles: longitude and latitude</div>
-  <ul class="abs bullets" style="left:250px; top:810px; width:1420px">
-    <li>When there is no atlas with stored coordinates: compute <span class="mr">(<i>u</i>, <i>v</i>)</span> from the 3D position</li>
+  <ul class="abs bullets" style="left:120px; top:225px; width:1680px">
+    <li>No stored <span class="mr">(<i>u</i>, <i>v</i>)</span>? Compute it from the 3D position:</li>
+    <li class="sub">Use an intermediate surface with a natural parameterization</li>
+    <li class="sub">Project it onto the object</li>
   </ul>
+  <img class="abs" src="./assets/map_planar-Bt86jTXf.png" alt="Box, sphere and cylinder with a planar mapping" style="left:30px; top:470px; width:600px; height:300px">
+  <img class="abs" src="./assets/map_cylindrical-DfcWO5Mr.png" alt="Box, sphere and cylinder with a cylindrical mapping" style="left:660px; top:470px; width:600px; height:300px">
+  <img class="abs" src="./assets/map_spherical-0LLnfdfY.png" alt="Box, sphere and cylinder with a spherical mapping" style="left:1290px; top:470px; width:600px; height:300px">
+  <div class="abs caption" style="left:30px; width:600px; top:745px">Planar</div>
+  <div class="abs caption" style="left:660px; width:600px; top:745px">Cylindrical</div>
+  <div class="abs caption" style="left:1290px; width:600px; top:745px">Spherical</div>
+  <div class="abs caption gray" style="left:30px; width:600px; top:815px">parallel projection<br>along one direction</div>
+  <div class="abs caption gray" style="left:660px; width:600px; top:815px">the angle around an axis,<br>and the height along it</div>
+  <div class="abs caption gray" style="left:1290px; width:600px; top:815px">two angles: longitude and latitude</div>
   <aside class="notes">
 Instead of storing (u, v) at each vertex, compute it from the position, by projecting onto an intermediate surface whose parameterization is known. These are the same mappings used for world maps; each stretches the texture where the surface is not parallel to the projection surface.
 
@@ -750,15 +752,16 @@ GPUs support cube maps directly: the lookup takes a 3D direction, and the hardwa
 
 <section>
   <h1 class="title">Magnification</h1>
-  <img class="abs" src="./assets/mag_nearest-D9q07RsI.png" alt="A small texture magnified with nearest neighbor" style="left:60px; top:225px; width:600px; height:600px; image-rendering:pixelated">
-  <img class="abs" src="./assets/mag_bilinear-DSV3bQa2.png" alt="The same texture magnified with bilinear interpolation" style="left:700px; top:225px; width:600px; height:600px">
-  <div class="abs caption" style="left:60px; width:600px; top:840px">Nearest neighbor</div>
-  <div class="abs caption" style="left:700px; width:600px; top:840px">Bilinear</div>
-  <ul class="abs bullets" style="left:1350px; top:240px; width:530px">
+  <ul class="abs bullets" style="left:60px; top:230px; width:760px">
     <li>One texel covers many pixels</li>
     <li>Interpolate (week 2)</li>
     <li>Bilinear: between the four nearest texels, by the fractions <span class="mr"><i>a</i>, <i>b</i></span></li>
   </ul>
+  <img class="abs" src="./assets/bilinear-CH_wBdPo.svg" alt="The four nearest texels f00, f10, f01, f11 around the lookup point, with its fractions a and b between them" style="left:170px; top:565px; width:530px">
+  <img class="abs" src="./assets/mag_nearest-D9q07RsI.png" alt="A small texture magnified with nearest neighbor" style="left:860px; top:225px; width:500px; height:500px; image-rendering:pixelated">
+  <img class="abs" src="./assets/mag_bilinear-DSV3bQa2.png" alt="The same texture magnified with bilinear interpolation" style="left:1390px; top:225px; width:500px; height:500px">
+  <div class="abs caption" style="left:860px; width:500px; top:740px">Nearest neighbor</div>
+  <div class="abs caption" style="left:1390px; width:500px; top:740px">Bilinear</div>
   <div class="abs eq" data-scale="4.2" data-tex="f=(1-a)(1-b)\,f_{00}+a(1-b)\,f_{10}+(1-a)b\,f_{01}+ab\,f_{11}" style="left:0; width:1920px; top:925px; text-align:center"></div>
   <aside class="notes">
 A lookup almost never lands exactly on a texel, so we need an interpolation in any case. In magnification, when the surface is near the camera, each texel covers many pixels. This is the reconstruction problem of week 2, with the same answers: nearest neighbor gives blocks, and bilinear gives a smooth but blurry result. Here a and b are the fractional parts of the position between the four nearest texels, with texel centers at half-integers. GPUs do bilinear filtering in hardware; bicubic is usually left to a shader.
@@ -768,6 +771,34 @@ More resolution cannot be created by interpolating, of course. Magnified texture
 </section>
 
 <section>
+  <h1 class="title">Minification</h1>
+  <img class="abs" src="./assets/min_texture-Dxoxaq9E.png" alt="The texture: a photo of a cat, 296 by 296 texels" style="left:234px; top:205px; width:444px; height:444px">
+  <img class="abs true-size" src="./assets/min_point-BFFLW7Y4.png" alt="The texture reduced 4 times by point sampling: the whiskers break into dots and the fur turns to noise" style="left:738px; top:205px; width:444px; height:444px; image-rendering:pixelated">
+  <img class="abs true-size" src="./assets/min_lowpass-AnIKdzB-.png" alt="The texture low-pass filtered, then reduced 4 times" style="left:1242px; top:205px; width:444px; height:444px; image-rendering:pixelated">
+  <div class="demo" data-demo="truesize" data-factor="4"></div>
+  <div class="abs caption" style="left:234px; width:444px; top:660px">Texture</div>
+  <div class="abs caption" style="left:738px; width:444px; top:660px">Point sampling</div>
+  <div class="abs caption" style="left:1242px; width:444px; top:660px">Low-pass filtered</div>
+  <ul class="abs bullets" style="left:120px; top:760px; width:1150px">
+    <li>4 times smaller: one pixel covers 4 × 4 texels</li>
+    <li>Point sampling reads only one of them: aliasing</li>
+    <li>Low-pass filter first, then sample: <span class="mr"><i>ρ</i><sup>2</sup></span> reads per pixel</li>
+  </ul>
+  <img class="abs" src="./assets/footprint_simple-CM1RMjxT.svg" alt="One pixel, a square of side rho texels, over the texel grid; point sampling reads only the texel under its center" style="left:1300px; top:730px; width:560px">
+  <aside class="notes">
+Now the opposite case: far from the camera, one pixel covers many texels. Here the texture, a photo of 296 × 296 texels, is shown 4 times smaller in each direction, so each pixel covers 4 × 4 texels (ρ = 4). The two reduced images are 74 × 74 pixels, drawn with big pixels, as large as the texture. Click either one to see both at their true size, 4 times smaller than the texture; click again to enlarge them.
+
+Point sampling, which looks up the texel under the center of each pixel, picks one texel out of 16: in the diagram, the shaded texel under the dot. Whether it lands on a whisker or next to it is a matter of chance, so the thin whiskers break up into dots and the fur turns into noise. This is aliasing, the sampling problem of week 6. Bilinear interpolation does not help much: it reads 4 texels out of 16, and far fewer when ρ is larger.
+
+The cure is the one we know for sampling: low-pass filter first, then sample. The right image is filtered with a Gaussian of σ = 1.5 texels before sampling at the same pixel centers: details too fine for the pixels fade out smoothly, as they should. Simply averaging the 4 × 4 texels under each pixel (a box filter) also removes most of the aliasing, but less cleanly: its frequency response cuts off gradually and lets some of the too-high frequencies through.
+
+The problem: any such filter reads on the order of ρ² texels per pixel, and ρ changes from pixel to pixel. Mipmapping, in a few slides, does this filtering in advance.
+
+In a perspective view the pixel's footprint in the texture is not a square, and it gets longer and thinner toward the horizon. We come back to this at the end, with anisotropic filtering.
+  </aside>
+</section>
+
+<section data-visibility="hidden">
   <h1 class="title">Minification: the Pixel’s Footprint</h1>
   <div class="abs caption gray" style="left:30px; width:1000px; top:190px">the screen (drag the marker)</div>
   <div class="abs caption gray" style="left:1100px; width:600px; top:190px">the texture, around that point</div>
@@ -808,14 +839,14 @@ Demo: the three buttons compare the methods; the third one is explained in the n
 
 <section>
   <h1 class="title">Mipmapping: the Gaussian Pyramid with a Job</h1>
-  <img class="abs" src="./assets/pyramid-CJ2moH48.png" alt="A Gaussian pyramid of a face, each level half the size of the previous one" style="left:60px; top:225px; width:1212px; height:512px">
-  <ul class="abs bullets" style="left:1320px; top:240px; width:570px">
+  <ul class="abs bullets" style="left:60px; top:230px; width:620px">
     <li>Precompute the texture low-pass filtered at all scales</li>
     <li>At run time, one lookup, in the right level</li>
     <li>Extra memory: only ⅓</li>
   </ul>
-  <div class="abs eq" data-scale="3.8" data-tex="1+\frac14+\frac1{16}+\cdots=\frac43" style="left:1320px; width:570px; top:680px; text-align:center"></div>
-  <ul class="abs bullets" style="left:250px; top:800px; width:1420px">
+  <div class="abs eq" data-scale="3.8" data-tex="1+\frac14+\frac1{16}+\cdots=\frac43" style="left:60px; width:620px; top:680px; text-align:center"></div>
+  <img class="abs" src="./assets/pyramid-BuwsZYps.png" alt="A Gaussian pyramid of the cat, each level half the size of the previous one" style="left:702px; top:250px; width:1188px; height:512px">
+  <ul class="abs bullets" style="left:60px; top:840px; width:1800px">
     <li>Mip = <i>multum in parvo</i>, “much in little” (Williams 1983)</li>
   </ul>
   <aside class="notes">
@@ -831,7 +862,7 @@ GPUs and graphics libraries often build the levels with the simplest filter, ave
   <h1 class="title">Level Selection</h1>
   <div class="demo" data-demo="mipmap" data-panel="30,210,2.2" data-filter="levels"></div>
   <div class="abs demo choices mip-filter" style="left:30px; top:885px; width:1100px; justify-content:center" data-prevent-swipe>
-    <button data-value="levels">Levels</button><button data-value="mipmap">One level</button><button data-value="trilinear">Two levels</button>
+    <button data-value="levels">Levels</button><button data-value="mipmap">One level</button><button data-value="trilinear">Two levels (trilinear)</button>
   </div>
   <div class="abs demo" style="left:140px; top:965px; width:880px" data-prevent-swipe>
     <div class="slider-row hom-slider"><span class="lab lab-bias" style="width:320px"></span><input type="range" name="bias" min="-3" max="3" step="0.1"></div>
@@ -849,7 +880,7 @@ GPUs and graphics libraries often build the levels with the simplest filter, ave
   <aside class="notes">
 ρ is the length of the longer side of the footprint, measured in texels. GPUs get the derivatives by subtracting (s, t) at neighboring pixels, which is why they process pixels in 2 × 2 blocks. The level is log₂ρ: at level λ, a texel is ρ original texels wide, so a pixel covers one texel. For λ < 0 we are magnifying, and level 0 is used.
 
-Demo: "Levels" paints each level in its own color, so you see the rings of the levels around the eye. The slider biases the level. Move it to the left, finer than the formula says: the aliasing comes back. To the right, coarser: everything becomes blurrier.
+Demo: "Levels" colors each pixel by the level λ it uses: red is level 0, the texture itself, used near the camera, where we magnify; then orange and yellow, and blue for the coarsest levels, near the horizon. Since a pixel covers more texels the farther away it looks, the levels form bands across the floor, roughly parallel to the horizon. The slider biases the level. Move it to the left, finer than the formula says: the aliasing comes back. To the right, coarser: everything becomes blurrier.
 
 The "One level" button shows the lines where the selected level changes. The next slide removes them.
   </aside>
@@ -857,19 +888,20 @@ The "One level" button shows the lines where the selected level changes. The nex
 
 <section>
   <h1 class="title">Trilinear Filtering</h1>
-  <img class="abs" src="./assets/trilinear-C0XJa-Lg.svg" alt="Bilinear lookups in two adjacent levels, combined by the fraction of the level" style="left:340px; top:215px; width:1240px; height:500px">
+  <img class="abs" src="./assets/trilinear-CAPdwe-o.svg" alt="Bilinear lookups in two adjacent levels, combined by the fraction of the level" style="left:340px; top:215px; width:1240px; height:500px">
   <ul class="abs bullets" style="left:250px; top:760px; width:1420px">
-    <li><span class="mr"><i>λ</i></span> is rarely an integer: look up both levels <span class="mr"><i>ℓ</i> = ⌊<i>λ</i>⌋</span> and <span class="mr"><i>ℓ</i> + 1</span>, and interpolate between them</li>
-    <li>Linear in <span class="mr"><i>s</i></span>, <span class="mr"><i>t</i></span> and <span class="mr"><i>λ</i></span>: 8 texels</li>
+    <li><span class="mr"><i>s</i></span>, <span class="mr"><i>t</i></span>, and <span class="mr"><i>λ</i></span> are rarely integers:</li>
+    <li>bilinearly interpolate in each of the two levels <span class="mr"><i>ℓ</i> = ⌊<i>λ</i>⌋</span> and <span class="mr"><i>ℓ</i> + 1</span>, using the texture coordinates <span class="mr"><i>s</i></span>, <span class="mr"><i>t</i></span> </li>
+    <li>linearly interpolate between the results using <span class="mr"><i>λ</i></span></li>
   </ul>
   <aside class="notes">
 With one level, the filter jumps by a factor of 2 where the level changes, and the jump shows as a line across the surface, which moves with the camera. Trilinear filtering removes it: a bilinear lookup in each of the two levels, then a linear interpolation between them by the fractional part of λ. Trilinear is a standard feature of every GPU.
 
-You can compare on the previous slide, with the "One level" and "Two levels" buttons.
+You can compare on the previous slide, with the "One level" and "Two levels (trilinear)" buttons.
   </aside>
 </section>
 
-<section>
+<section data-visibility="hidden">
   <h1 class="title">Anisotropic Filtering</h1>
   <img class="abs" src="./assets/aniso-B45tu1Yw.svg" alt="A long and thin footprint: one big filter sized by the long side, and several small filters along it" style="left:210px; top:210px; width:1500px; height:500px">
   <ul class="abs bullets" style="left:250px; top:750px; width:1420px">
@@ -896,14 +928,14 @@ We only mention it here. It is available as a single setting in every graphics A
     <li>The pixel-center rule samples the triangle at one point per pixel</li>
     <li>An edge is a step: infinite frequencies, so aliasing is inevitable</li>
     <li><i>Supersampling</i>: several samples per pixel, averaged</li>
-    <li>The pixel’s value is its <i>coverage</i>, a fraction</li>
+    <li>The fraction covered, the <i>coverage</i>, is the pixel’s opacity <span class="mr"><i>α</i></span></li>
   </ul>
   <aside class="notes">
 Week 6 once more. The binary inside test is point sampling of a signal with a step edge, whose spectrum has no upper limit. The result is the staircase pattern: jaggies. Texture filtering cannot help, since the edge is in the geometry and not in the texture.
 
-The direct approach is supersampling: take n × n samples per pixel, and average. This approximates a box filter over the pixel. The cost is proportional to the number of samples if the color is computed at each one. GPUs therefore use multisampling (MSAA): coverage and depth are tested at each sample, and the color is computed once per pixel. So edges get the benefit, at a small cost. In the demo, the value of each pixel is the fraction of its samples inside the triangle.
+The direct approach is supersampling: take n × n samples per pixel, and average. This approximates a box filter over the pixel. The cost is proportional to the number of samples if the color is computed at each one. GPUs therefore use multisampling (MSAA): coverage and depth are tested at each sample, but the shader, usually the expensive part, runs once per pixel, and its color is stored at all the samples it covers. The memory and the depth testing still grow with the number of samples, but the shading does not, so edges get the benefit at a fraction of the cost of supersampling. In the demo, the triangle is black on white, so the gray of each pixel shows its coverage directly: the fraction of its samples inside the triangle. In general the coverage is not a color: it says how much of the pixel the triangle hides, its opacity α, and the pixel's color mixes the triangle's color with what lies behind it, in that proportion.
 
-Demo: compare the three settings; drag the vertices. Nearly horizontal and nearly vertical edges show the staircase most clearly. The result is a pixel partially covered, with a fractional coverage. To combine this with what lies behind, we need the next slide.
+Demo: compare the three settings; drag the vertices. Nearly horizontal and nearly vertical edges show the staircase most clearly. The result is a pixel partially covered, with a fractional coverage. How to combine it with what lies behind is the next slide.
   </aside>
 </section>
 
@@ -920,13 +952,14 @@ Demo: compare the three settings; drag the vertices. Nearly horizontal and nearl
     <li>A fourth channel <span class="mr"><i>α</i></span>: the fraction of the pixel the surface covers</li>
     <li>The <i>over</i> operator (Porter and Duff 1984):</li>
   </ul>
-  <div class="abs eq" data-scale="4.6" data-tex="C=\alpha F+(1-\alpha)B" style="left:980px; width:900px; top:500px; text-align:center"></div>
-  <ul class="abs bullets" style="left:980px; top:600px; width:900px">
+  <div class="abs eq" data-scale="4.6" data-tex="F\ \mathrm{over}\ B=\alpha F+(1-\alpha)B" style="left:980px; width:900px; top:515px; text-align:center"></div>
+  <div class="abs caption gray" style="left:980px; width:900px; top:615px"><span class="mr"><i>F</i></span>&thinsp;: in front, with opacity <span class="mr"><i>α</i></span>;&ensp;<span class="mr"><i>B</i></span>&thinsp;: behind</div>
+  <ul class="abs bullets" style="left:980px; top:700px; width:900px">
     <li>The order matters, so the z-buffer alone is not enough</li>
     <li>Draw opaque surfaces first, then translucent ones sorted back to front</li>
   </ul>
   <aside class="notes">
-The same equation covers two different physical situations: a fractional coverage of the pixel, as at an antialiased edge, and a truly translucent surface, like glass or smoke. F is the foreground color, B is what is behind it. It is a linear interpolation between the two colors, and it is not commutative: F over B is not B over F.
+The same equation covers two different physical situations: a fractional coverage of the pixel, as at an antialiased edge, and a truly translucent surface, like glass or smoke. F is the foreground color, B is what is behind it. It is a linear interpolation between the two colors, and it is not commutative: F over B is not B over F. The result is again a color, which can be the B of the next layer in front.
 
 For a stack of layers, the over operator is applied repeatedly, and the correct order is back to front. Here the painter's algorithm comes back, on GPUs with a z-buffer, for translucent surfaces. The usual recipe: first draw all opaque surfaces with the depth test on. Then sort the translucent ones, and draw them back to front, with the depth test on and writing to the z-buffer off.
 
